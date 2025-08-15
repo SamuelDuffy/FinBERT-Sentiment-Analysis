@@ -1,0 +1,21 @@
+/* src/index.css */
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: #f4f4f9; /* A light grey background for the whole page */
+}
+
+/* 
+  This is the crucial part. 
+  We are making sure the root div where our App renders
+  takes up the full height and width of the screen.
+*/
+#root {
+  width: 100vw;
+  min-height: 100vh;
+}

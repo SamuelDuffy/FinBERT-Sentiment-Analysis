@@ -1,0 +1,68 @@
+/* src/App.css */
+
+/* 
+  This now works because its parent (#root) is 100% wide.
+  It centers all the direct children of .App (h1, input-container, result)
+  horizontally.
+*/
+.App {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 50px; /* Use padding instead of margin for better control */
+}
+
+.input-container {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+input[type="text"] {
+  padding: 10px;
+  width: 350px; /* A bit wider */
+  margin-right: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 1rem;
+}
+
+button {
+  padding: 10px 15px;
+  cursor: pointer;
+  border: none;
+  background-color: #007bff;
+  color: white;
+  border-radius: 4px;
+  font-size: 1rem;
+  transition: background-color 0.2s;
+}
+
+button:hover {
+  background-color: #0056b3;
+}
+
+button:disabled {
+  background-color: #cccccc;
+  cursor: not-allowed;
+}
+
+.result {
+  margin-top: 20px;
+  text-align: left; /* Align text left inside the box for readability */
+  width: 480px; /* Match the width of the input area */
+  padding: 15px 20px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  background-color: #ffffff;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05); /* Add a subtle shadow */
+}
+
+.result p {
+  margin: 8px 0; /* Add some spacing between lines in the result */
+}
+
+.error {
+  color: #d9534f;
+  font-weight: bold;
+}

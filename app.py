@@ -1,47 +1,61 @@
-
-from datasets import load_dataset #Huggingface datasets library
-from transformers import pipeline #Huggingface transformers pipeline 
-from flask import Flask, request, jsonify, render_template
+from flask import Flask, request, jsonify
+from flask_cors import CORS
+from transformers import pipeline
 
 app = Flask(__name__)
+# Allow requests from your React app's origin
+CORS(app, resources={r"/analyze": {"origins": "http://localhost:5173"}})
 
-#Creates a pipeline for sentiment analysis - specifically a text classification model
-#FinBERT is a BERT (Bidirectional Encoder Representations from Transformers) model fine tuned for financial text sentiment analysis
+# FinBERT for sentiment analysis, explicitly using PyTorch
 sentiment_analyzer = pipeline(
     "sentiment-analysis",
     model="ProsusAI/finbert",
-    framework="pt"
+    framework="pt"  # <-- Added back as you correctly pointed out
 )
 
-#Home page
-@app.route('/')
-def home():
-    #Stub html template until I can get some react set up
-    return render_template('index.html')
+# Fact-checker model, explicitly using PyTorch to avoid the Keras 3 error
+fact_checker = pipeline(
+    "zero-shot-classification",
+    model="facebook/bart-large-mnli",
+    framework="pt"  # <-- This is the key fix for your error
+)
 
-#Route for analyzing a headline
 @app.route('/analyze', methods=['POST'])
 def analyze():
     data = request.get_json()
-    #JSON should have an key called headline with a string value
     headline = data.get('headline', '')
 
     if not headline:
+        # Returning a 400 Bad Request error with a JSON body
         return jsonify({'error': 'Headline is required'}), 400
-    
-    #pass the headline string into the pipeline object, which will 
-    result = sentiment_analyzer(headline)
-    return jsonify(result)
+
+    # 1. Get sentiment from FinBERT
+    sentiment_result = sentiment_analyzer(headline)[0]
+
+    # 2. Fact-check the sentiment
+    possible_labels = ["positive financial news", "negative financial news", "neutral financial news"]
+    fact_check_result = fact_checker(headline, candidate_labels=possible_labels)
+
+    top_label_from_checker = fact_check_result['labels'][0]
+    top_score_from_checker = fact_check_result['scores'][0]
+    finbert_label = sentiment_result['label'].lower()
+
+    verification_message = ""
+    if finbert_label in top_label_from_checker:
+        if top_score_from_checker > 0.75: # High confidence
+             verification_message = "The sentiment appears to be correct and well-aligned with a general understanding of the text."
+        else:
+             verification_message = "The sentiment is plausible, but confidence is not overwhelmingly high."
+    else:
+        verification_message = f"Caution: The sentiment was '{finbert_label}', but a secondary check suggests it might be more aligned with '{top_label_from_checker.split(' ')[0]}'."
+
+    # 3. Combine results into the structure our TypeScript frontend expects
+    final_result = {
+        'sentiment': sentiment_result,
+        'fact_check': verification_message
+    }
+
+    return jsonify(final_result)
 
 if __name__ == '__main__':
-    app.run(debug=True)
-
-# #phrase bank contains short sentences from financial news, each associated with a sentiment label
-# #allagree means all financial experts that oversaw the labels agree
-# dataset = load_dataset("financial_phrasebank", "sentences_allagree", trust_remote_code=True)
-
-
-
-# headline = "Stocks are soaring after the new economic report."
-# result = sentiment_analyzer(headline)
-# print(result)
+    app.run(debug=True, port=5000)
