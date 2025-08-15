@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial News Sentiment Analyzer</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; margin-top: 50px; }
+        #result { margin-top: 20px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>Financial News Sentiment Analyzer</h1>
+    <input type="text" id="headlineInput" size="50" placeholder="Enter a news headline...">
+    <button onclick="analyzeSentiment()">Analyze</button>
+    <div id="result"></div>
+
+    <script>
+        async function analyzeSentiment() {
+            const headline = document.getElementById('headlineInput').value;
+            const resultDiv = document.getElementById('result');
+
+            const response = await fetch('/analyze', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ headline: headline })
+            });
+
+            const data = await response.json();
+            
+            if (data && data.length > 0) {
+                const sentiment = data[0].label;
+                const score = data[0].score;
+                resultDiv.innerText = `Sentiment: ${sentiment} (Score: ${score.toFixed(4)})`;
+            } else {
+                resultDiv.innerText = 'Could not analyze sentiment.';
+            }
+        }
+    </script>
+</body>
+</html>
